@@ -1,0 +1,51 @@
+groups:
+- name: spring-kafka-starter-alerts
+  rules:
+  - alert: AppDown
+    expr: up{job="spring-boot"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Spring app is DOWN"
+      description: "The Spring Boot app target is not up for 2 minutes."
+  - alert: HighProcessCPU
+    expr: process_cpu_usage > 0.85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High CPU usage"
+      description: "process_cpu_usage over 85% for 5 minutes"
+  - alert: HighHeapUsage
+    expr: (jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}) > 0.85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High JVM heap usage"
+      description: "Heap usage > 85% for 5 minutes"
+  - alert: Http5xxRate
+    expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) > 0.5
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Elevated HTTP 5xx rate"
+      description: "5xx rate > 0.5 req/s over 5m"
+  - alert: KafkaExporterDown
+    expr: up{job="kafka-exporter"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Kafka Exporter is DOWN"
+      description: "Kafka Exporter target not up for 2 minutes"
+  - alert: HighConsumerLag
+    expr: max_over_time(kafka_consumergroup_lag[10m]) > 1000
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High consumer lag"
+      description: "Consumer group lag > 1000 for 10 minutes"
